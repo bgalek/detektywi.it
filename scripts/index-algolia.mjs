@@ -161,7 +161,7 @@ if (dryRun) {
 			customRanking: ['desc(pubDate)'],
 		},
 	});
-	await waitForAlgoliaTask(client, indexName, taskID, 'settings');
+	console.log(`Polish settings submitted as Algolia task ${taskID}; continuing without waiting for publication.`);
 
 	console.log(`Indexed ${records.length} posts in Algolia index "${indexName}".`);
 }

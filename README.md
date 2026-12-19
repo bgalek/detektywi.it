@@ -60,7 +60,7 @@ The homepage searches the `blog` Algolia index with the public Search API key; i
 
 `npm run build` automatically runs `npm run algolia:index` after Astro finishes, using npm's `postbuild` lifecycle hook. For Cloudflare Pages, set `ALGOLIA_ADMIN_API_KEY` as a secret under your project’s **Settings → Variables and Secrets** so it is available during the build. Do not use a `PUBLIC_` variable for this write-capable key. Since indexing replaces all records in the `blog` index, make sure preview builds are not configured to run with this secret unless you want them to update the shared index too.
 
-For local builds, copy `.env.example` to `.env` and set `ALGOLIA_ADMIN_API_KEY` to a write-capable key from your Algolia dashboard. The indexing script configures Polish indexing, query processing, and inflection handling, and waits for Algolia's remote tasks while printing progress for each stage:
+For local builds, copy `.env.example` to `.env` and set `ALGOLIA_ADMIN_API_KEY` to a write-capable key from your Algolia dashboard. The indexing script configures Polish indexing, query processing, and inflection handling. It waits for the clear and record-save operations to finish, but submits settings and continues without waiting for Algolia to publish that settings task:
 
 ```sh
 npm run algolia:index
