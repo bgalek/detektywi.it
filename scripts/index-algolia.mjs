@@ -60,6 +60,32 @@ function limitRecordSize(record) {
 	return { record: limitedRecord, truncated: true };
 }
 
+async function waitForAlgoliaTask(client, indexName, taskID, stage) {
+	const timeoutMs = 10 * 60 * 1000;
+	const pollIntervalMs = 5000;
+	const startedAt = Date.now();
+	let lastProgressAt = 0;
+
+	console.log(`Waiting for Algolia to publish ${stage} task ${taskID}...`);
+	while (true) {
+		const { status } = await client.getTask({ indexName, taskID });
+		if (status === 'published') {
+			console.log(`Algolia ${stage} task published after ${Math.round((Date.now() - startedAt) / 1000)}s.`);
+			return;
+		}
+
+		const elapsedMs = Date.now() - startedAt;
+		if (elapsedMs >= timeoutMs) {
+			throw new Error(`Timed out waiting for Algolia ${stage} task ${taskID} after ${timeoutMs / 1000}s (status: ${status}).`);
+		}
+		if (elapsedMs - lastProgressAt >= 15000) {
+			console.log(`Algolia ${stage} task ${taskID} is still ${status} after ${Math.round(elapsedMs / 1000)}s.`);
+			lastProgressAt = elapsedMs;
+		}
+		await new Promise((resolve) => setTimeout(resolve, Math.min(pollIntervalMs, timeoutMs - elapsedMs)));
+	}
+}
+
 async function findMarkdownFiles(directory) {
 	const entries = await readdir(directory, { withFileTypes: true });
 	const nestedFiles = await Promise.all(
@@ -120,7 +146,7 @@ if (dryRun) {
 	if (existingIndices.items.some((index) => index.name === indexName)) {
 		console.log(`Clearing existing records from Algolia index "${indexName}"...`);
 		const { taskID } = await client.clearObjects({ indexName });
-		await client.waitForTask({ indexName, taskID });
+		await waitForAlgoliaTask(client, indexName, taskID, 'clear');
 	}
 	console.log(`Saving ${records.length} records to Algolia index "${indexName}"...`);
 	await client.saveObjects({ indexName, objects: records, waitForTasks: true });
@@ -135,7 +161,7 @@ if (dryRun) {
 			customRanking: ['desc(pubDate)'],
 		},
 	});
-	await client.waitForTask({ indexName, taskID });
+	await waitForAlgoliaTask(client, indexName, taskID, 'settings');
 
 	console.log(`Indexed ${records.length} posts in Algolia index "${indexName}".`);
 }
