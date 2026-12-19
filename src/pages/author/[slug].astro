@@ -1,0 +1,82 @@
+---
+import { getCollection } from 'astro:content';
+import PostCard from '../../components/PostCard.astro';
+import Sidebar from '../../components/Sidebar.astro';
+import { AUTHORS, getAuthorAvatar } from '../../data/authors';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { sortPostsByDate } from '../../utils/blog';
+
+export async function getStaticPaths() {
+	const allPosts = sortPostsByDate(await getCollection('blog'));
+	return Object.values(AUTHORS).map((author) => ({
+		params: { slug: author.slug },
+		props: {
+			author,
+			posts: allPosts.filter((p) => p.data.author === author.slug),
+			allPosts,
+		},
+	}));
+}
+
+const { author, posts, allPosts } = Astro.props;
+const avatarUrl = getAuthorAvatar(author, 128);
+const firstImageIndex = posts.findIndex((p) => Boolean(p.data.heroImage));
+---
+
+<BaseLayout
+	title={`Wpisy autora: ${author.name}`}
+	description={`Wszystkie artykuły napisane przez ${author.name} na blogu detektywi.it.`}
+>
+	<div class="mx-auto max-w-6xl px-6 py-12 sm:px-8 sm:py-16">
+		<header class="mb-12 border-b border-hairline pb-8">
+			<a href="/autorzy/" class="text-sm text-muted transition-colors hover:text-ink">
+				&larr; Wszyscy autorzy
+			</a>
+			<div class="mt-4 flex items-start gap-5">
+				{avatarUrl && (
+					<img
+						src={avatarUrl}
+						alt={author.name}
+						width="64"
+						height="64"
+						decoding="async"
+						class="h-16 w-16 shrink-0 rounded-full border border-hairline object-cover"
+					/>
+				)}
+				<div class="min-w-0">
+					<h1 class="text-3xl font-bold tracking-tight text-ink sm:text-4xl">
+						{author.name}
+					</h1>
+					{author.bio && <p class="mt-3 max-w-2xl text-base leading-relaxed text-body">{author.bio}</p>}
+					{
+						author.link && (
+							<p class="mt-3 text-sm">
+								<a
+									href={author.link.href}
+									rel="me noopener noreferrer"
+									class="editorial-link"
+								>
+									{author.link.label}
+								</a>
+							</p>
+						)
+					}
+				</div>
+			</div>
+		</header>
+
+		<div class="grid grid-cols-1 gap-12 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-14">
+			<main>
+				<div class="divide-y divide-hairline">
+					{
+						posts.map((post, index) => (
+							<PostCard post={post} isFirst={index === firstImageIndex} />
+						))
+					}
+				</div>
+			</main>
+
+			<Sidebar posts={allPosts} showSearch={false} />
+		</div>
+	</div>
+</BaseLayout>

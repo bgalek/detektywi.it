@@ -1,0 +1,63 @@
+---
+import { getCollection } from 'astro:content';
+import PostCard from '../../components/PostCard.astro';
+import Sidebar from '../../components/Sidebar.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getTagName, sortPostsByDate } from '../../utils/blog';
+
+export async function getStaticPaths() {
+	const allPosts = sortPostsByDate(await getCollection('blog'));
+	const tagSet = new Set<string>();
+	for (const post of allPosts) {
+		for (const tag of post.data.tags) {
+			tagSet.add(tag);
+		}
+	}
+
+	return [...tagSet].map((tag) => ({
+		params: { slug: tag },
+		props: {
+			tag,
+			tagName: getTagName(tag),
+			posts: allPosts.filter((p) => p.data.tags.includes(tag)),
+			allPosts,
+		},
+	}));
+}
+
+const { tagName, posts, allPosts } = Astro.props;
+const firstImageIndex = posts.findIndex((p) => Boolean(p.data.heroImage));
+---
+
+<BaseLayout
+	title={`Tag: #${tagName}`}
+	description={`Wszystkie artykuły z tagiem ${tagName} na blogu detektywi.it.`}
+>
+	<div class="mx-auto max-w-6xl px-6 py-12 sm:px-8 sm:py-16">
+		<header class="mb-12 border-b border-hairline pb-8">
+			<a href="/" class="text-sm text-muted transition-colors hover:text-ink">
+				&larr; Wszystkie wpisy
+			</a>
+			<h1 class="mt-3 text-3xl font-bold tracking-tight text-ink sm:text-4xl">
+				#{tagName}
+			</h1>
+			<p class="mt-2 text-sm text-muted">
+				Znaleziono wpisów: {posts.length}
+			</p>
+		</header>
+
+		<div class="grid grid-cols-1 gap-12 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-14">
+			<main>
+				<div class="divide-y divide-hairline">
+					{
+						posts.map((post, index) => (
+							<PostCard post={post} isFirst={index === firstImageIndex} />
+						))
+					}
+				</div>
+			</main>
+
+			<Sidebar posts={allPosts} showSearch={false} />
+		</div>
+	</div>
+</BaseLayout>

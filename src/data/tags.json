@@ -1,0 +1,174 @@
+{
+  "agile": {
+    "name": "agile",
+    "slug": "agile"
+  },
+  "architektura": {
+    "name": "architektura",
+    "slug": "architektura"
+  },
+  "audyt": {
+    "name": "audyt",
+    "slug": "audyt"
+  },
+  "bezpieczenstwo": {
+    "name": "bezpieczeństwo",
+    "slug": "bezpieczenstwo"
+  },
+  "blog": {
+    "name": "blog",
+    "slug": "blog"
+  },
+  "c": {
+    "name": "C",
+    "slug": "c"
+  },
+  "certyfikat": {
+    "name": "certyfikat",
+    "slug": "certyfikat"
+  },
+  "clean-code": {
+    "name": "clean-code",
+    "slug": "clean-code"
+  },
+  "czy-warto": {
+    "name": "czy warto",
+    "slug": "czy-warto"
+  },
+  "design": {
+    "name": "design",
+    "slug": "design"
+  },
+  "dev": {
+    "name": "dev",
+    "slug": "dev"
+  },
+  "development-proces": {
+    "name": "development proces",
+    "slug": "development-proces"
+  },
+  "development-process": {
+    "name": "development process",
+    "slug": "development-process"
+  },
+  "diy": {
+    "name": "diy",
+    "slug": "diy"
+  },
+  "elektronika": {
+    "name": "elektronika",
+    "slug": "elektronika"
+  },
+  "fosdem": {
+    "name": "fosdem",
+    "slug": "fosdem"
+  },
+  "go": {
+    "name": "go",
+    "slug": "go"
+  },
+  "groovy": {
+    "name": "groovy",
+    "slug": "groovy"
+  },
+  "https": {
+    "name": "https",
+    "slug": "https"
+  },
+  "infoshare": {
+    "name": "infoshare",
+    "slug": "infoshare"
+  },
+  "jakosc": {
+    "name": "jakość",
+    "slug": "jakosc"
+  },
+  "java": {
+    "name": "java",
+    "slug": "java"
+  },
+  "java-en": {
+    "name": "java",
+    "slug": "java-en"
+  },
+  "jvm": {
+    "name": "JVM",
+    "slug": "jvm"
+  },
+  "komunikacja": {
+    "name": "komunikacja",
+    "slug": "komunikacja"
+  },
+  "konferencja": {
+    "name": "konferencja",
+    "slug": "konferencja"
+  },
+  "logowanie": {
+    "name": "logowanie",
+    "slug": "logowanie"
+  },
+  "meetup": {
+    "name": "meetup",
+    "slug": "meetup"
+  },
+  "miary": {
+    "name": "miary",
+    "slug": "miary"
+  },
+  "microservices": {
+    "name": "microservices",
+    "slug": "microservices"
+  },
+  "po-polsku": {
+    "name": "po polsku",
+    "slug": "po-polsku"
+  },
+  "pol-zartem": {
+    "name": "pół żartem",
+    "slug": "pol-zartem"
+  },
+  "porady": {
+    "name": "porady",
+    "slug": "porady"
+  },
+  "praca": {
+    "name": "praca",
+    "slug": "praca"
+  },
+  "scrum": {
+    "name": "scrum",
+    "slug": "scrum"
+  },
+  "security": {
+    "name": "security",
+    "slug": "security"
+  },
+  "spock": {
+    "name": "spock",
+    "slug": "spock"
+  },
+  "svg": {
+    "name": "svg",
+    "slug": "svg"
+  },
+  "tdd": {
+    "name": "TDD",
+    "slug": "tdd"
+  },
+  "tdd-en": {
+    "name": "TDD",
+    "slug": "tdd-en"
+  },
+  "testting": {
+    "name": "testting",
+    "slug": "testting"
+  },
+  "wydajnosc": {
+    "name": "wydajność",
+    "slug": "wydajnosc"
+  },
+  "zdalnie": {
+    "name": "zdalnie",
+    "slug": "zdalnie"
+  }
+}

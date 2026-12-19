@@ -1,59 +1,129 @@
 ---
-import BaseHead from '../components/BaseHead.astro';
-import Footer from '../components/Footer.astro';
-import Header from '../components/Header.astro';
-import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+import { getCollection } from 'astro:content';
+import PostCard from '../components/PostCard.astro';
+import Sidebar from '../components/Sidebar.astro';
+import { SITE_DESCRIPTION, SITE_TAGLINE, SITE_TITLE } from '../consts';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { sortPostsByDate } from '../utils/blog';
+
+const posts = sortPostsByDate(await getCollection('blog'));
+const firstImageIndex = posts.findIndex((p) => Boolean(p.data.heroImage));
 ---
 
-<!doctype html>
-<html lang="en">
-	<head>
-		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
-	</head>
-	<body>
-		<Header />
-		<main>
-			<h1>🧑‍🚀 Hello, Astronaut!</h1>
-			<p>
-				Welcome to the official <a href="https://astro.build/">Astro</a> blog starter template. This
-				template serves as a lightweight, minimally-styled starting point for anyone looking to
-				build a personal website, blog, or portfolio with Astro.
-			</p>
-			<p>
-				This template comes with a few integrations already configured in your{' '}
-				<code>astro.config.mjs</code> file. You can customize your setup with{' '}
-				<a href="https://astro.build/integrations">Astro Integrations</a> to add tools like
-				Tailwind, React, or Vue to your project.
-			</p>
-			<p>Here are a few ideas on how to get started with the template:</p>
-			<ul>
-				<li>
-					Edit this page in <code>src/pages/index.astro</code>
-				</li>
-				<li>
-					Edit the site header items in <code>src/components/Header.astro</code>
-				</li>
-				<li>
-					Add your name to the footer in <code>src/components/Footer.astro</code>
-				</li>
-				<li>
-					Check out the included blog posts in <code>src/content/blog/</code>
-				</li>
-				<li>
-					Customize the blog post page layout in <code>src/layouts/BlogPost.astro</code>
-				</li>
-			</ul>
-			<p>
-				Have fun! If you get stuck, remember to{' '}
-				<a href="https://docs.astro.build/">read the docs</a> or{' '}
-				<a href="https://astro.build/chat">join us on Discord</a> to ask questions.
-			</p>
-			<p>
-				Looking for a blog template with a bit more personality? Check out{' '}
-				<a href="https://github.com/Charca/astro-blog-template">astro-blog-template</a> by{' '}
-				<a href="https://twitter.com/Charca">Maxi Ferreira</a>.
-			</p>
-		</main>
-		<Footer />
-	</body>
-</html>
+<BaseLayout title={SITE_TITLE} description={SITE_DESCRIPTION}>
+	<div class="mx-auto max-w-6xl px-6 py-12 sm:px-8 sm:py-16">
+		<header class="mb-12 border-b border-hairline pb-8">
+			<h1 class="max-w-2xl text-3xl font-bold leading-tight tracking-tight text-ink sm:text-4xl">
+				{SITE_TAGLINE}
+			</h1>
+		</header>
+
+		<div class="grid grid-cols-1 gap-12 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-14">
+			<main>
+				<div id="posts-list" class="divide-y divide-hairline">
+					{
+						posts.map((post, index) => (
+							<PostCard post={post} isFirst={index === firstImageIndex} />
+						))
+					}
+				</div>
+				<p id="search-empty" class="hidden py-10 text-base text-muted">
+					Nie znaleziono wpisów pasujących do zapytania.
+				</p>
+			</main>
+
+			<Sidebar posts={posts} showSearch={true} />
+		</div>
+	</div>
+
+	<script>
+		import { liteClient } from 'algoliasearch/lite';
+
+		const input = document.getElementById('blog-search');
+		const form = document.getElementById('blog-search-form');
+		const status = document.getElementById('search-status');
+		const emptyState = document.getElementById('search-empty');
+		const postsList = document.getElementById('posts-list');
+		const items = [...document.querySelectorAll<HTMLElement>('.post-item')];
+
+		if (input instanceof HTMLInputElement && postsList instanceof HTMLElement) {
+			const appId = input.dataset.algoliaAppId;
+			const searchKey = input.dataset.algoliaSearchKey;
+			const indexName = input.dataset.algoliaIndex;
+			const searchClient = appId && searchKey ? liteClient(appId, searchKey) : undefined;
+			let searchSequence = 0;
+			let debounceTimer = 0;
+
+			const updateUrl = (query: string) => {
+				const url = new URL(window.location.href);
+				if (query) url.searchParams.set('q', query);
+				else url.searchParams.delete('q');
+				window.history.replaceState({}, '', url);
+			};
+
+			const setStatus = (message: string) => {
+				if (!(status instanceof HTMLElement)) return;
+				status.textContent = message;
+				status.classList.toggle('hidden', !message);
+			};
+
+			const showItems = (matches: HTMLElement[], message: string) => {
+				const matchingItems = new Set(matches);
+				for (const item of items) item.hidden = !matchingItems.has(item);
+				for (const item of matches) postsList.append(item);
+				if (emptyState) emptyState.classList.toggle('hidden', matches.length > 0);
+				setStatus(message);
+			};
+
+			const filterLocally = (query: string) => {
+				const normalizedQuery = query.toLocaleLowerCase('pl-PL');
+				const matches = items.filter((item) => (item.dataset.search ?? '').includes(normalizedQuery));
+				showItems(matches, query ? `Znaleziono wpisów: ${matches.length}` : '');
+			};
+
+			const search = async (query: string) => {
+				const sequence = ++searchSequence;
+				const normalizedQuery = query.trim();
+				updateUrl(normalizedQuery);
+
+				if (normalizedQuery.length < 2 || !searchClient || !indexName) {
+					filterLocally(normalizedQuery);
+					return;
+				}
+
+				try {
+					const { hits } = await searchClient.searchSingleIndex<{ url: string }>({
+						indexName,
+						searchParams: { query: normalizedQuery, hitsPerPage: 100 },
+					});
+					if (sequence !== searchSequence) return;
+					const itemsByUrl = new Map(items.map((item) => [item.dataset.url, item]));
+					const matches = hits
+						.map((hit) => itemsByUrl.get(hit.url))
+						.filter((item): item is HTMLElement => Boolean(item));
+					showItems(matches, `Znaleziono wpisów: ${matches.length}`);
+				} catch {
+					if (sequence !== searchSequence) return;
+					filterLocally(normalizedQuery);
+				}
+			};
+
+			const scheduleSearch = () => {
+				searchSequence++;
+				window.clearTimeout(debounceTimer);
+				debounceTimer = window.setTimeout(() => void search(input.value), 180);
+			};
+
+			form?.addEventListener('submit', (event) => {
+				event.preventDefault();
+				window.clearTimeout(debounceTimer);
+				void search(input.value);
+			});
+			input.addEventListener('input', scheduleSearch);
+
+			const initialQuery = new URLSearchParams(window.location.search).get('q') ?? '';
+			input.value = initialQuery;
+			if (initialQuery) void search(initialQuery);
+		}
+	</script>
+</BaseLayout>

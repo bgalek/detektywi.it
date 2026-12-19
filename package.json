@@ -8,14 +8,21 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
+    "postbuild": "npm run algolia:index",
     "preview": "astro preview",
+    "algolia:index": "node scripts/index-algolia.mjs",
     "astro": "astro"
   },
   "dependencies": {
     "@astrojs/mdx": "^8.2.0",
     "@astrojs/rss": "^4.0.20",
     "@astrojs/sitemap": "^3.7.8",
+    "@tailwindcss/typography": "^0.5.20",
+    "@tailwindcss/vite": "^4.3.5",
+    "algoliasearch": "^5.68.0",
     "astro": "^7.5.2",
-    "sharp": "^0.35.0"
+    "gray-matter": "^4.0.3",
+    "sharp": "^0.35.0",
+    "tailwindcss": "^4.3.5"
   }
 }

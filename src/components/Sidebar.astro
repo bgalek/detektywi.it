@@ -1,0 +1,153 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { POPULAR_POST_IDS } from '../consts';
+import { AUTHORS, getAuthor, getAuthorAvatar } from '../data/authors';
+import { getPostUrl, getTagName } from '../utils/blog';
+
+interface Props {
+	posts: CollectionEntry<'blog'>[];
+	showSearch?: boolean;
+}
+
+const { posts, showSearch = true } = Astro.props;
+const algoliaAppId = import.meta.env.PUBLIC_ALGOLIA_APP_ID || 'EIXMQ7VYMV';
+const algoliaSearchKey =
+	import.meta.env.PUBLIC_ALGOLIA_SEARCH_API_KEY || '8b8318ede2f707d01a6b69dce483181b';
+const algoliaIndexName = import.meta.env.PUBLIC_ALGOLIA_INDEX_NAME || 'blog';
+
+const postById = new Map(posts.map((p) => [p.id, p]));
+const popularPosts = POPULAR_POST_IDS.map((id) => postById.get(id)).filter(
+	(p): p is CollectionEntry<'blog'> => Boolean(p),
+);
+
+const authorCounts = new Map<string, number>();
+const tagCounts = new Map<string, number>();
+
+for (const post of posts) {
+	authorCounts.set(post.data.author, (authorCounts.get(post.data.author) ?? 0) + 1);
+	for (const tag of post.data.tags) {
+		tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1);
+	}
+}
+
+const authorsList = Object.values(AUTHORS)
+	.map((a) => ({ ...a, count: authorCounts.get(a.slug) ?? 0 }))
+	.filter((a) => a.count > 0)
+	.sort((a, b) => b.count - a.count);
+
+const topTags = [...tagCounts.entries()]
+	.sort((a, b) => b[1] - a[1])
+	.slice(0, 16);
+---
+
+<aside class="space-y-10 lg:border-l lg:border-hairline lg:pl-10" aria-label="Panel boczny">
+	{
+		showSearch && (
+			<section>
+				<search>
+					<form action="/" method="get" id="blog-search-form">
+						<label for="blog-search" class="mb-2 block text-sm font-semibold text-ink">
+							Szukaj wpisów
+						</label>
+						<input
+							id="blog-search"
+							name="q"
+							type="search"
+							placeholder="Tytuł, tag lub autor…"
+							autocorrect="off"
+							autocapitalize="none"
+							spellcheck="false"
+							data-algolia-app-id={algoliaAppId}
+							data-algolia-search-key={algoliaSearchKey}
+							data-algolia-index={algoliaIndexName}
+							class="w-full rounded-md border border-hairline bg-surface px-3.5 py-2 text-sm text-ink placeholder:text-muted focus:border-ink focus:bg-white focus:outline-none"
+						/>
+						<p id="search-status" class="mt-2 hidden text-xs text-muted" role="status" aria-live="polite" />
+					</form>
+				</search>
+			</section>
+		)
+	}
+
+	{
+		popularPosts.length > 0 && (
+			<section>
+				<h2 class="mb-4 text-sm font-bold text-ink">Najpopularniejsze wpisy</h2>
+				<ul class="space-y-4">
+					{popularPosts.map((post) => {
+						const author = getAuthor(post.data.author);
+						return (
+							<li>
+								<a
+									href={`/author/${author.slug}/`}
+									class="block text-xs text-muted transition-colors hover:text-ink"
+								>
+									{author.name}
+								</a>
+								<a
+									href={getPostUrl(post)}
+									class="mt-0.5 block text-sm font-semibold leading-snug text-ink transition-colors hover:text-muted"
+								>
+									{post.data.title}
+								</a>
+							</li>
+						);
+					})}
+				</ul>
+			</section>
+		)
+	}
+
+	<section>
+		<h2 class="mb-4 text-sm font-bold text-ink">Autorzy</h2>
+		<ul class="space-y-2 text-sm">
+			{
+				authorsList.map((author) => {
+					const avatarUrl = getAuthorAvatar(author, 32);
+					return (
+						<li class="flex items-center justify-between gap-2">
+							<a
+								href={`/author/${author.slug}/`}
+								class="flex min-w-0 items-center gap-2 text-body transition-colors hover:text-ink hover:underline"
+							>
+								{avatarUrl && (
+									<img
+										src={avatarUrl}
+										alt=""
+										width="32"
+										height="32"
+										loading="lazy"
+										decoding="async"
+										class="h-8 w-8 shrink-0 rounded-full border border-hairline object-cover"
+									/>
+								)}
+								<span>{author.name}</span>
+							</a>
+							<span class="text-xs text-muted">{author.count}</span>
+						</li>
+					);
+				})
+			}
+		</ul>
+	</section>
+
+	{
+		topTags.length > 0 && (
+			<section>
+				<h2 class="mb-4 text-sm font-bold text-ink">Tagi</h2>
+				<ul class="flex flex-wrap gap-1.5">
+					{topTags.map(([slug, count]) => (
+						<li>
+							<a
+								href={`/tag/${slug}/`}
+								class="inline-block rounded bg-surface px-2.5 py-1 text-xs text-muted transition-colors hover:bg-hairline hover:text-ink"
+							>
+								#{getTagName(slug)} <span class="opacity-70">({count})</span>
+							</a>
+						</li>
+					))}
+				</ul>
+			</section>
+		)
+	}
+</aside>

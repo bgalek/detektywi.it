@@ -1,0 +1,76 @@
+---
+import { getCollection } from 'astro:content';
+import { AUTHORS, getAuthorAvatar } from '../data/authors';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const posts = await getCollection('blog');
+const counts = new Map<string, number>();
+for (const p of posts) {
+	counts.set(p.data.author, (counts.get(p.data.author) ?? 0) + 1);
+}
+
+const authors = Object.values(AUTHORS)
+	.map((a) => ({ ...a, count: counts.get(a.slug) ?? 0 }))
+	.sort((a, b) => b.count - a.count);
+---
+
+<BaseLayout title="Autorzy" description="Autorzy bloga programistycznego detektywi.it.">
+	<main class="mx-auto max-w-3xl px-6 py-12 sm:px-8 sm:py-16">
+		<header class="mb-10 border-b border-hairline pb-6">
+			<h1 class="text-3xl font-bold tracking-tight text-ink sm:text-4xl">Autorzy</h1>
+			<p class="mt-2 text-base text-muted">
+				Poznaj osoby tworzące blog detektywi.it.
+			</p>
+		</header>
+
+		<ul class="divide-y divide-hairline">
+			{
+				authors.map((author) => {
+					const avatarUrl = getAuthorAvatar(author, 112);
+					return (
+						<li class="flex items-start gap-5 py-8 first:pt-0">
+							{avatarUrl && (
+								<img
+									src={avatarUrl}
+									alt=""
+									width="56"
+									height="56"
+									loading="lazy"
+									decoding="async"
+									class="h-14 w-14 shrink-0 rounded-full border border-hairline object-cover"
+								/>
+							)}
+							<div class="min-w-0 flex-1">
+								<div class="flex flex-wrap items-baseline justify-between gap-2">
+									<h2 class="text-2xl font-bold text-ink">
+										<a href={`/author/${author.slug}/`} class="hover:text-muted">
+											{author.name}
+										</a>
+									</h2>
+									<span class="text-sm text-muted">
+										{author.count} {author.count === 1 ? 'wpis' : 'wpisów'}
+									</span>
+								</div>
+								{author.bio && <p class="mt-3 text-base leading-relaxed text-body">{author.bio}</p>}
+								<div class="mt-4 flex flex-wrap items-center gap-5 text-sm">
+									<a href={`/author/${author.slug}/`} class="editorial-link">
+										Zobacz wpisy
+									</a>
+									{author.link && (
+										<a
+											href={author.link.href}
+											rel="me noopener noreferrer"
+											class="text-muted transition-colors hover:text-ink"
+										>
+											{author.link.label}
+										</a>
+									)}
+								</div>
+							</div>
+						</li>
+					);
+				})
+			}
+		</ul>
+	</main>
+</BaseLayout>

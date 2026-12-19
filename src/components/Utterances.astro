@@ -1,0 +1,26 @@
+---
+import { GITHUB_REPO } from '../consts';
+---
+
+<section id="comments" aria-labelledby="comments-heading" class="mt-14 border-t border-hairline pt-10">
+	<h2 id="comments-heading" class="mb-4 text-xl font-bold text-ink">
+		Komentarze
+	</h2>
+	<div id="utterances-container">
+		<script
+			is:inline
+			src="https://utteranc.es/client.js"
+			repo={GITHUB_REPO}
+			issue-term="pathname"
+			label="komentarze"
+			theme="github-light"
+			crossorigin="anonymous"
+			async
+		></script>
+	</div>
+	<noscript>
+		<p class="text-sm text-muted">
+			Włącz obsługę JavaScript, aby wyświetlić komentarze z GitHub Issues (utteranc.es).
+		</p>
+	</noscript>
+</section>

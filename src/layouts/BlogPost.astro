@@ -1,84 +1,212 @@
 ---
 import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
-import BaseHead from '../components/BaseHead.astro';
-import Footer from '../components/Footer.astro';
 import FormattedDate from '../components/FormattedDate.astro';
-import Header from '../components/Header.astro';
+import Utterances from '../components/Utterances.astro';
+import { getAuthor, getAuthorAvatar } from '../data/authors';
+import { estimateReadingTime, getPostUrl, getTagName } from '../utils/blog';
+import BaseLayout from './BaseLayout.astro';
 
-type Props = CollectionEntry<'blog'>['data'];
+interface Props {
+	post: CollectionEntry<'blog'>;
+	prevPost?: CollectionEntry<'blog'>;
+	nextPost?: CollectionEntry<'blog'>;
+}
 
-const { title, description, pubDate, updatedDate, heroImage } = Astro.props;
+const { post, prevPost, nextPost } = Astro.props;
+const { title, description, pubDate, updatedDate, author: authorSlug, tags, heroImage, heroImageAlt } =
+	post.data;
+const author = getAuthor(authorSlug);
+const authorAvatarSm = getAuthorAvatar(author, 48);
+const authorAvatarLg = getAuthorAvatar(author, 96);
+const readingTime = estimateReadingTime(post.body);
 ---
 
-<html lang="en">
-	<head>
-		<BaseHead title={title} description={description} />
-		<style>
-			main {
-				width: calc(100% - 2em);
-				max-width: 100%;
-				margin: 0;
-			}
-			.hero-image {
-				width: 100%;
-			}
-			.hero-image img {
-				display: block;
-				margin: 0 auto;
-				border-radius: 12px;
-				box-shadow: var(--box-shadow);
-			}
-			.prose {
-				width: 720px;
-				max-width: calc(100% - 2em);
-				margin: auto;
-				padding: 1em;
-				color: rgb(var(--gray-dark));
-			}
-			.title {
-				margin-bottom: 1em;
-				padding: 1em 0;
-				text-align: center;
-				line-height: 1;
-			}
-			.title h1 {
-				margin: 0 0 0.5em 0;
-			}
-			.date {
-				margin-bottom: 0.5em;
-				color: rgb(var(--gray));
-			}
-			.last-updated-on {
-				font-style: italic;
-			}
-		</style>
-	</head>
+<BaseLayout
+	title={title}
+	description={description}
+	image={heroImage}
+	type="article"
+	pubDate={pubDate}
+	updatedDate={updatedDate}
+	authorName={author.name}
+	tags={tags.map(getTagName)}
+>
+	<main class="mx-auto max-w-3xl px-6 py-10 sm:px-8 sm:py-14">
+		<nav aria-label="Ścieżka powrotu" class="mb-8">
+			<a href="/" class="text-sm text-muted transition-colors hover:text-ink">
+				&larr; Wszystkie wpisy
+			</a>
+		</nav>
 
-	<body>
-		<Header />
-		<main>
-			<article>
-				<div class="hero-image">
-					{heroImage && <Image width={1020} height={510} src={heroImage} alt="" />}
+		<article>
+			<header class="mb-8 border-b border-hairline pb-8">
+				<h1 class="text-3xl font-bold leading-tight tracking-tight text-ink sm:text-4xl">
+					{title}
+				</h1>
+
+				<div class="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
+					<a href={`/author/${author.slug}/`} class="inline-flex items-center gap-2 font-medium text-ink hover:underline">
+						{authorAvatarSm && (
+							<img
+								src={authorAvatarSm}
+								alt=""
+								width="24"
+								height="24"
+								decoding="async"
+								class="h-6 w-6 rounded-full border border-hairline object-cover"
+							/>
+						)}
+						<span>{author.name}</span>
+					</a>
+					<span aria-hidden="true">/</span>
+					<FormattedDate date={pubDate} />
+					{
+						updatedDate && (
+							<>
+								<span aria-hidden="true">/</span>
+								<span>
+									Zaktualizowano: <FormattedDate date={updatedDate} />
+								</span>
+							</>
+						)
+					}
+					<span aria-hidden="true">/</span>
+					<span>{readingTime} min czytania</span>
 				</div>
-				<div class="prose">
-					<div class="title">
-						<div class="date">
-							<FormattedDate date={pubDate} />
-							{updatedDate && (
-								<div class="last-updated-on">
-									Last updated on <FormattedDate date={updatedDate} />
+
+				{
+					tags.length > 0 && (
+						<ul class="mt-4 flex flex-wrap gap-2" aria-label="Tagi wpisu">
+							{tags.map((tag) => (
+								<li>
+									<a
+										href={`/tag/${tag}/`}
+										class="inline-block rounded bg-surface px-2.5 py-0.5 text-xs text-muted transition-colors hover:bg-hairline hover:text-ink"
+									>
+										#{getTagName(tag)}
+									</a>
+								</li>
+							))}
+						</ul>
+					)
+				}
+			</header>
+
+			{
+				heroImage && (
+					<figure class="mb-9">
+						<Image
+							src={heroImage}
+							alt={heroImageAlt ?? title}
+							width={960}
+							loading="eager"
+							fetchpriority="high"
+							class="w-full rounded-md border border-hairline bg-surface"
+						/>
+						{heroImageAlt && (
+							<figcaption class="mt-2 text-center text-xs text-muted">
+								{heroImageAlt}
+							</figcaption>
+						)}
+					</figure>
+				)
+			}
+
+			<div class="article-prose prose prose-neutral max-w-none prose-headings:font-bold prose-headings:tracking-tight prose-h2:mt-10 prose-h2:text-2xl prose-h3:mt-8 prose-h3:text-xl prose-img:border prose-img:border-hairline">
+				<slot />
+			</div>
+
+			{
+				author.bio && (
+					<aside
+						aria-label="O autorze"
+						class="mt-12 flex items-start gap-4 rounded-md border border-hairline bg-surface p-6"
+					>
+						{authorAvatarLg && (
+							<img
+								src={authorAvatarLg}
+								alt=""
+								width="48"
+								height="48"
+								loading="lazy"
+								decoding="async"
+								class="h-12 w-12 shrink-0 rounded-full border border-hairline object-cover"
+							/>
+						)}
+						<div class="min-w-0">
+							<p class="m-0 text-sm font-bold text-ink">
+								<a href={`/author/${author.slug}/`} class="hover:underline">
+									{author.name}
+								</a>
+							</p>
+							<p class="mt-2 mb-0 text-sm leading-relaxed text-body">
+								{author.bio}
+							</p>
+							{author.link && (
+								<p class="mt-3 mb-0 text-sm">
+									<a
+										href={author.link.href}
+										rel="me noopener noreferrer"
+										class="editorial-link"
+									>
+										{author.link.label}
+									</a>
+								</p>
+							)}
+						</div>
+					</aside>
+				)
+			}
+
+			{
+				(prevPost || nextPost) && (
+					<nav
+						aria-label="Nawigacja między wpisami"
+						class="mt-12 grid grid-cols-1 gap-6 border-t border-hairline pt-8 sm:grid-cols-2"
+					>
+						<div>
+							{prevPost && (
+								<div>
+									<span class="block text-xs text-muted">Poprzedni wpis</span>
+									<a
+										href={getPostUrl(prevPost)}
+										class="mt-1 inline-block text-sm font-semibold text-ink hover:underline"
+									>
+										&larr; {prevPost.data.title}
+									</a>
 								</div>
 							)}
 						</div>
-						<h1>{title}</h1>
-						<hr />
-					</div>
-					<slot />
-				</div>
-			</article>
-		</main>
-		<Footer />
-	</body>
-</html>
+						<div class="sm:text-right">
+							{nextPost && (
+								<div>
+									<span class="block text-xs text-muted">Następny wpis</span>
+									<a
+										href={getPostUrl(nextPost)}
+										class="mt-1 inline-block text-sm font-semibold text-ink hover:underline"
+									>
+										{nextPost.data.title} &rarr;
+									</a>
+								</div>
+							)}
+						</div>
+					</nav>
+				)
+			}
+
+			<Utterances />
+		</article>
+	</main>
+
+	<script>
+		// Make horizontally scrollable code blocks keyboard-accessible
+		for (const pre of document.querySelectorAll('.article-prose pre')) {
+			if (!pre.hasAttribute('tabindex')) {
+				pre.setAttribute('tabindex', '0');
+				pre.setAttribute('role', 'region');
+				pre.setAttribute('aria-label', 'Fragment kodu');
+			}
+		}
+	</script>
+</BaseLayout>
