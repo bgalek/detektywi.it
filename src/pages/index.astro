@@ -86,25 +86,26 @@ const firstImageIndex = posts.findIndex((p) => Boolean(p.data.heroImage));
 				const normalizedQuery = query.trim();
 				updateUrl(normalizedQuery);
 
-				if (normalizedQuery.length < 2 || !searchClient || !indexName) {
+				if (!normalizedQuery || !searchClient || !indexName) {
 					filterLocally(normalizedQuery);
 					return;
 				}
 
 				try {
-					const { hits } = await searchClient.searchSingleIndex<{ url: string }>({
-						indexName,
-						searchParams: { query: normalizedQuery, hitsPerPage: 100 },
+					const { results } = await searchClient.searchForHits<{ url: string }>({
+						requests: [{ indexName, query: normalizedQuery, hitsPerPage: 100 }],
 					});
 					if (sequence !== searchSequence) return;
 					const itemsByUrl = new Map(items.map((item) => [item.dataset.url, item]));
-					const matches = hits
+					const matches = results[0].hits
 						.map((hit) => itemsByUrl.get(hit.url))
 						.filter((item): item is HTMLElement => Boolean(item));
 					showItems(matches, `Znaleziono wpisów: ${matches.length}`);
-				} catch {
+				} catch (error) {
 					if (sequence !== searchSequence) return;
+					console.error('Algolia search failed; falling back to local search.', error);
 					filterLocally(normalizedQuery);
+					setStatus('Wyszukiwanie Algolia niedostępne — pokazuję wyniki lokalne.');
 				}
 			};
 
