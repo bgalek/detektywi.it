@@ -15,67 +15,89 @@ wpId: 933
 
 Domyślnie jeśli jakaś zmienna nie jest zdefiniowana próba odwołania się do niej zwraca pustą wartość. Nie zawsze jest to działanie zamierzone gdyż zwykła literówka może nas kosztować godziny debugowania skryptu.
 
-<table><tbody><tr><td><pre class="wp-block-code"><code>
-#!/bin/bash
+#### Bez `-u`
 
+```bash
+#!/bin/bash
 url="detektywi.it"
 echo $URL
+```
 
-&gt;
-    </code></pre></td><td><pre class="wp-block-code"><code>
+#### Z `-u`
+
+```bash
 #!/bin/bash
 set -u
 url="detektywi.it"
 echo $URL
+```
 
-&gt; line 4: URL: unbound variable
-    </code></pre></td></tr></tbody></table>
+```text
+line 4: URL: unbound variable
+```
 
 ## \-e
 
 Ta flaga zapewnia, że skrypt natychmiast się zakończy jeśli któraś komenda zwróci błąd. Domyślnie jeśli coś pójdzie nie tak nasz program pójdzie dalej. Jest to dość ważne w przypadku skryptów bo w najgorszym przypadku wszystko będzie wyglądało OK a jednak jakaś część programu wykona się niepoprawnie.
 
-<table><tbody><tr><td><pre class="wp-block-code"><code>
-#!/bin/bash
+#### Bez `-e`
 
+```bash
+#!/bin/bash
 curl -X POST -f https://detektywi.it
 echo OK
+```
 
-&gt; curl: (22) The requested URL returned error: 406
-&gt; OK
-    </code></pre></td><td><pre class="wp-block-code"><code>
+```text
+curl: (22) The requested URL returned error: 406
+OK
+```
+
+#### Z `-e`
+
+```bash
 #!/bin/bash
 set -e
 curl -X POST -f https://detektywi.it
 echo OK
+```
 
-&gt; curl: (22) The requested URL returned error: 406
-
-    </code></pre></td></tr></tbody></table>
+```text
+curl: (22) The requested URL returned error: 406
+```
 
 ## \-o pipefail
 
 O ile -e przerywa skrypt po błędzie to ignoruje ona błędy podczas procesowania potoku. A to znaczy, że jeśli któryś element potoku zwróci kod różny od 0 to i tak dostaniemy kod ostatniego polecenia.
 
-<table><tbody><tr><td><pre class="wp-block-code"><code>
-#!/bin/bash
+#### Bez `pipefail`
 
+```bash
+#!/bin/bash
 curl -X POST -fsS https://detektywi.it | echo OK
 echo $?
+```
 
-&gt; OK
-&gt; curl: (22) The requested URL returned error: 406
-&gt; 0
-    </code></pre></td><td><pre class="wp-block-code"><code>
+```text
+OK
+curl: (22) The requested URL returned error: 406
+0
+```
+
+#### Z `pipefail`
+
+```bash
 #!/bin/bash
 set -o pipefail
 curl -X POST -fsS https://detektywi.it | echo OK
 echo $?
+```
 
-&gt; OK
-&gt; curl: (22) The requested URL returned error: 406
-&gt; 22
-    </code></pre></td></tr></tbody></table>
+```text
+OK
+curl: (22) The requested URL returned error: 406
+22
+```
 
 ## \-x
 
