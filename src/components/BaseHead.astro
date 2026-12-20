@@ -78,6 +78,18 @@ const jsonLd =
 />
 <meta name="generator" content={Astro.generator} />
 
+<!-- Privacy-friendly analytics by Plausible -->
+<script async fetchpriority="low" src="https://plausible.io/js/pa-d7pj7bRAn8IcIgOhDfg7T.js"></script>
+<script is:inline>
+	window.plausible =
+		window.plausible ||
+		function () {
+			(window.plausible.q = window.plausible.q || []).push(arguments);
+		};
+	window.plausible.init = window.plausible.init || function (i) { window.plausible.o = i || {}; };
+	window.plausible.init();
+</script>
+
 <link rel="canonical" href={canonicalURL} />
 
 <title>{pageTitle}</title>

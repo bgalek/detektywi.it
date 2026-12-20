@@ -5,7 +5,6 @@ const pathname = Astro.url.pathname;
 const navItems = [
 	{ href: '/', label: 'Wpisy' },
 	{ href: '/autorzy/', label: 'Autorzy' },
-	{ href: '/polityka-prywatnosci/', label: 'Polityka prywatności' },
 	{ href: '/rss.xml', label: 'RSS' },
 ];
 ---
@@ -31,6 +30,7 @@ const navItems = [
 							<li>
 								<a
 									href={item.href}
+									aria-label={item.href === '/rss.xml' ? item.label : undefined}
 									aria-current={isActive ? 'page' : undefined}
 									class:list={[
 										'transition-colors hover:text-ink',
@@ -39,7 +39,21 @@ const navItems = [
 											: 'text-muted',
 									]}
 								>
-									{item.label}
+									{item.href === '/rss.xml' ? (
+										<svg
+											aria-hidden="true"
+											viewBox="0 0 24 24"
+											class="size-4"
+											fill="none"
+											stroke="currentColor"
+											stroke-width="2"
+										>
+											<circle cx="5" cy="19" r="1" fill="currentColor" />
+											<path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16" />
+										</svg>
+									) : (
+										item.label
+									)}
 								</a>
 							</li>
 						);
