@@ -1,7 +1,8 @@
 ---
 import '../styles/global.css';
 import type { ImageMetadata } from 'astro';
-import DefaultOgImage from '../assets/og-default.png';
+import Logo from '../assets/logo.svg';
+import DefaultOgImage from '../assets/og-logo.png';
 import { SITE_DESCRIPTION, SITE_TITLE, SITE_URL, TWITTER_HANDLE } from '../consts';
 
 interface Props {
@@ -68,7 +69,8 @@ const jsonLd =
 
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<link rel="icon" type="image/png" href="/favicon.png" />
+<link rel="icon" type="image/svg+xml" href={Logo.src} sizes="any" />
+<link rel="icon" type="image/png" href="/favicon.png" sizes="512x512" />
 <link rel="sitemap" href="/sitemap-index.xml" />
 <link
 	rel="alternate"

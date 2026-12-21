@@ -1,4 +1,5 @@
 ---
+import Logo from '../assets/logo.svg';
 import { SITE_TITLE } from '../consts';
 
 const pathname = Astro.url.pathname;
@@ -14,8 +15,9 @@ const navItems = [
 		<a
 			href="/"
 			rel="home"
-			class="text-xl font-bold tracking-tight text-ink transition-colors hover:text-muted"
+			class="inline-flex items-center gap-3 text-xl font-bold tracking-tight text-ink transition-colors hover:text-muted"
 		>
+			<img src={Logo.src} alt="" width="40" height="42" decoding="async" class="h-10 w-auto" />
 			{SITE_TITLE}
 		</a>
 		<nav aria-label="Nawigacja główna">
